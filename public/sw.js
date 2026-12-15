@@ -1,4 +1,4 @@
-const CACHE='dayz-gate-v28-recompenses-20261215';
+const CACHE='dayz-gate-v29-recompenses-20261215';
 const ASSETS=['/','/app.js?v=25','/help.js?v=18','/i18n.js?v=23','/ai-worker.js?v=18','/manifest-dayz-gate-2026.webmanifest','/dayz-gate-official-2026.svg?v=24','/dayz-tools.js?v=18','/dayz-premium-3d.css?v=20261018-premium-1','/dayz-premium-3d.js?v=20261018-premium-1','/dayz-motion-bc.css?v=20261018-bc-1','/dayz-motion-bc.js?v=20261018-bc-1'];
 self.addEventListener('install',event=>event.waitUntil(caches.open(CACHE).then(cache=>cache.addAll(ASSETS)).then(()=>self.skipWaiting())));
 self.addEventListener('activate',event=>event.waitUntil(caches.keys().then(keys=>Promise.all(keys.filter(key=>key.startsWith('dayz-gate-')&&key!==CACHE).map(key=>caches.delete(key)))).then(()=>self.clients.claim())));

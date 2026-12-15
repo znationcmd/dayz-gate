@@ -5,14 +5,14 @@ const {randomUUID} = require('node:crypto');
 const calendar = [
   'Bandage', 'Gourde', 'Boîte de haricots', 'Boussole', 'Pierre à aiguiser', 'Trousse de couture',
   'Lampe frontale', 'Pile 9 V', 'Trousse de réparation de cuir', 'Corde', 'Comprimés de purification',
-  'Boîte de pêches', 'Hachette', 'Tétracycline', 'Kit de pêche', 'Lampe torche',
+  'Boîte de pêches', 'Hachette', 'Tétracycline', 'Mlock-91 (Glock19)', 'Lampe torche',
   'Couteau de chasse', 'Gants de travail', 'Marmite', 'Réchaud à gaz',
-  'Sac étanche', 'Jumelles', 'Baril', 'Tente moyenne'
+  'Sac étanche', 'Jumelles', 'SK 59/66 (SKS)', 'M4-A1'
 ];
 const pass = [
   {xp:25, name:'Bandage'}, {xp:75, name:'Gourde'}, {xp:150, name:'Couteau de chasse'},
-  {xp:225, name:'Marmite'}, {xp:300, name:'Jumelles'}, {xp:375, name:'Sac étanche'},
-  {xp:475, name:'Baril'}, {xp:600, name:'Tente moyenne'}
+  {xp:225, name:'Mlock-91 (Glock19)'}, {xp:300, name:'SK 59/66 (SKS)'}, {xp:375, name:'Mosin 91/30'},
+  {xp:475, name:'KA-M (AKM)'}, {xp:600, name:'DMR (M14)'}
 ];
 const paris = new Intl.DateTimeFormat('fr-FR',{timeZone:'Europe/Paris', year:'numeric', month:'numeric', day:'numeric'});
 const status = 'En attente de connexion au système de dépôt.';
