@@ -13,6 +13,13 @@ CREATE TABLE IF NOT EXISTS whitelist_requests (
 );
 CREATE INDEX IF NOT EXISTS idx_requests_status ON whitelist_requests(status);
 CREATE INDEX IF NOT EXISTS idx_requests_game_name ON whitelist_requests(game_name);
+CREATE TABLE IF NOT EXISTS dayz_reward_claims (
+ guild_id TEXT NOT NULL, user_id TEXT NOT NULL, season_year INTEGER NOT NULL,
+ source TEXT NOT NULL, slot INTEGER NOT NULL, server_name TEXT NOT NULL,
+ game_name TEXT NOT NULL, reward TEXT NOT NULL, order_id TEXT NOT NULL UNIQUE,
+ status TEXT NOT NULL DEFAULT 'awaiting_deposit_connection',
+ PRIMARY KEY (guild_id,user_id,season_year,source,slot)
+);
 CREATE TABLE IF NOT EXISTS nitrado_connection (
  id INTEGER PRIMARY KEY CHECK (id = 1), access_token_enc TEXT,
  refresh_token_enc TEXT, expires_at ${expiry}, scope TEXT,

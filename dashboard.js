@@ -237,6 +237,7 @@ function buildDashboard() {
     }
   });
   app.use(express.static(path.join(__dirname,"public"),{etag:true,maxAge:"5m"}));
+  app.get("/recompenses", (_req,res)=>res.set("Cache-Control","no-store").type("html").send(require("./rewards-page")()));
 
   const mustBeLoggedIn = async (req, res, next) => {
     if (req.session?.admin) {

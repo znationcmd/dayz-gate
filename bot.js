@@ -10,6 +10,7 @@ client.once("ready", () => console.log(`Bot connecté : ${client.user.tag} | ${c
 
 async function handleInteraction(interaction) {
   if (!interaction.isChatInputCommand())return;
+  if(await require('./rewards').handle(interaction))return;
   if(await community.handle(interaction,client))return;
   if(await discordTools.handle(interaction,client))return;
   if(interaction.commandName==='dashboard'){
