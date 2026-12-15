@@ -14,5 +14,17 @@
       "type": "image/jpeg",
       "purpose": "any"
     }
+  ],
+  "shortcuts": [
+    {
+      "name": "Calendrier de l’Avent",
+      "short_name": "Calendrier",
+      "url": "/recompenses#avent"
+    },
+    {
+      "name": "Pass de combat",
+      "short_name": "Pass",
+      "url": "/recompenses#pass"
+    }
   ]
 }
