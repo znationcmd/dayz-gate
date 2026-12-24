@@ -18,8 +18,8 @@ let cached=null,cacheTime=0;
 async function portal(){let servers=[],connected=false,serverError=false;
 if(env.DAYZ_SERVER_FEED_URL){try{if(cached&&Date.now()-cacheTime<30000)servers=cached;else{const r=await fetch(env.DAYZ_SERVER_FEED_URL,{headers:env.DAYZ_SERVER_FEED_TOKEN?{Authorization:'Bearer '+env.DAYZ_SERVER_FEED_TOKEN}:{},signal:AbortSignal.timeout(6000)});if(!r.ok)throw Error('feed');const v=await r.json();const arr=Array.isArray(v)?v:v.servers;if(!Array.isArray(arr))throw Error('feed format');servers=arr.slice(0,100).map(safeServer);cached=servers;cacheTime=Date.now()}connected=true}catch{serverError=true}}
 let discordInvite='';try{const u=new URL(env.DISCORD_INVITE||'');if(u.protocol==='https:'&&['discord.gg','discord.com'].includes(u.hostname))discordInvite=u.href}catch{}
-return {connected,serverError,servers,shop:list(env.DAYZ_SHOP_JSON).slice(0,300).map(i=>({name:String(i.name||''),category:String(i.category||''),price:String(i.price??'—')})),discordInvite}}
-const staticFiles={'/':['index.html','text/html; charset=utf-8'],'/manifest.webmanifest':['manifest.webmanifest','application/manifest+json'],'/sw.js':['sw.js','application/javascript'],'/icon.svg':['icon.svg','image/svg+xml']};
+return {connected,serverError,servers,shop:list(env.DAYZ_SHOP_JSON).slice(0,300).map(i=>({name:String(i.name||''),category:String(i.category||''),platform:String(i.platform||''),price:String(i.price??'—')})),discordInvite}}
+const staticFiles={'/':['index.html','text/html; charset=utf-8'],'/manifest.webmanifest':['manifest.webmanifest','application/manifest+json'],'/sw.js':['sw.js','application/javascript'],'/icon.svg':['icon.svg','image/svg+xml'],'/playstation.webp':['playstation.webp','image/webp'],'/xbox-steam.webp':['xbox-steam.webp','image/webp']};
 http.createServer(async(req,res)=>{res.setHeader('X-Content-Type-Options','nosniff');res.setHeader('X-Frame-Options','DENY');res.setHeader('Referrer-Policy','same-origin');res.setHeader('Content-Security-Policy',"default-src 'self'; style-src 'self' 'unsafe-inline'; script-src 'self' 'unsafe-inline'; connect-src 'self'; img-src 'self' data:; frame-ancestors 'none'; base-uri 'none'");
 const u=new URL(req.url,'http://localhost'),route=u.pathname, user=unpack(cookie(req,'cmd_dayz_session'))?.user;
 try{
@@ -35,3 +35,4 @@ if(req.method==='POST'&&route==='/api/profile'){if(!user)return json(res,{error:
 return json(res,{error:'Introuvable'},404)
 }catch(e){console.error('Request failed',route,e.name);if(!res.headersSent)json(res,{error:'Service temporairement indisponible'},503);else res.end()}
 }).listen(port,'0.0.0.0',()=>console.log('CMD EXTINCTION DAYZ listening on '+port));
+
