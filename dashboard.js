@@ -254,6 +254,14 @@ function buildDashboard() {
     res.status(401).json({ error: "Non autorisé" });
   };
 
+  app.get("/api/cmd/dayz-servers", async (_req,res)=> {
+    res.set("Cache-Control","no-store");
+    const targets=[{name:'CMD EXTINCTION — Nasdara',map:'Nasdara',platform:'PlayStation',ip:'95.156.224.175',port:10800,slots:10},{name:'CMD EXTINCTION — Sakhal',map:'Sakhal',platform:'PlayStation',ip:'95.156.250.108',port:11900,slots:10}];
+    let feed={servers:[]};try{const r=await fetch('https://extinction-rss-production.up.railway.app/api/cmd/dayz-servers',{signal:AbortSignal.timeout(6000)});if(r.ok)feed=await r.json()}catch{}
+    const servers=targets.map(t=>{const s=Array.isArray(feed.servers)?feed.servers.find(x=>x.ip===t.ip&&Number(x.port)===t.port):null;const verified=s?.verified===true;return {...t,verified,status:verified&&['online','offline'].includes(s.status)?s.status:'unknown',players:verified&&Number.isInteger(s.players)?s.players:null,slots:Number.isInteger(s?.slots)?s.slots:t.slots,source:verified&&['nitrado','query'].includes(s.source)?s.source:'configured',checkedAt:verified&&typeof s.checkedAt==='string'?s.checkedAt:null};});
+    res.json({servers,connected:servers.some(s=>s.verified),verifiedCount:servers.filter(s=>s.verified).length});
+  });
+
   app.get("/health", async (req,res)=> {
     await db.ping();
     res.json({ ok: true, service: "dayz-gate", database: db.backend });
