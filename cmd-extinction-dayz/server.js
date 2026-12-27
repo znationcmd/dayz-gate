@@ -23,6 +23,8 @@ if(env.DAYZ_SERVER_FEED_URL){try{if(cached&&Date.now()-cacheTime<30000)servers=c
 let discordInvite='';try{const u=new URL(env.DISCORD_INVITE||'');if(u.protocol==='https:'&&['discord.gg','discord.com'].includes(u.hostname))discordInvite=u.href}catch{}
 return {connected,serverError,servers,shop:list(env.DAYZ_SHOP_JSON).slice(0,300).map(i=>({name:String(i.name||''),category:String(i.category||''),platform:String(i.platform||''),price:String(i.price??'—')})),discordInvite}}
 const staticFiles={'/':['index.html','text/html; charset=utf-8'],'/manifest.webmanifest':['manifest.webmanifest','application/manifest+json'],'/sw.js':['sw.js','application/javascript'],'/icon.svg':['icon.svg','image/svg+xml'],'/playstation.webp':['playstation.webp','image/webp'],'/xbox-steam.webp':['xbox-steam.webp','image/webp'],'/app-icon-32.png':['app-icon-32.png','image/png'],'/app-icon-180.png':['app-icon-180.png','image/png'],'/app-icon-192.png':['app-icon-192.png','image/png'],'/app-icon-512.png':['app-icon-512.png','image/png'],'/app-icon-maskable.png':['app-icon-maskable.png','image/png'],'/offline.html':['offline.html','text/html; charset=utf-8']};
+
+for(const [name,type] of Object.entries({"IMG_3626.jpeg": "image/jpeg", "IMG_3627.jpeg": "image/jpeg", "wq0ulli_-_Imgur.webp": "image/webp", "q709eww1fojf1.jpeg": "image/jpeg", "7355DayZTips18BloodCharts.jpeg": "image/jpeg", "IMG_3633.jpeg": "image/jpeg", "IMG_9415.webp": "image/webp", "part1-768x557.png": "image/png", "IMG_3635.jpeg": "image/jpeg", "IMG_3636.webp": "image/webp", "IMG_3637.jpeg": "image/jpeg", "IMG_3625.jpeg": "image/jpeg", "mat.jpeg": "image/jpeg", "IMG_3642.jpeg": "image/jpeg", "IMG_3634.jpeg": "image/jpeg", "jxp421xiry861.webp": "image/webp", "IMG_3632.jpeg": "image/jpeg", "IMG_3631.jpeg": "image/jpeg", "IMG_3624.jpeg": "image/jpeg", "IMG_3630.jpeg": "image/jpeg"}))staticFiles["/guide-images/"+name]=["guide-images/"+name,type];
 http.createServer(async(req,res)=>{res.setHeader('X-Content-Type-Options','nosniff');res.setHeader('X-Frame-Options','DENY');res.setHeader('Referrer-Policy','same-origin');res.setHeader('Content-Security-Policy',"default-src 'self'; style-src 'self' 'unsafe-inline'; script-src 'self' 'unsafe-inline'; connect-src 'self'; img-src 'self' data:; frame-ancestors 'none'; base-uri 'none'");
 const u=new URL(req.url,'http://localhost'),route=u.pathname, user=unpack(cookie(req,'cmd_dayz_session'))?.user;
 try{
@@ -40,4 +42,5 @@ if(req.method==='POST'&&route==='/api/profile'){if(!user)return json(res,{error:
 return json(res,{error:'Introuvable'},404)
 }catch(e){console.error('Request failed',route,e.name);if(!res.headersSent)json(res,{error:'Service temporairement indisponible'},503);else res.end()}
 }).listen(port,'0.0.0.0',()=>console.log('CMD EXTINCTION DAYZ listening on '+port));
+
 
