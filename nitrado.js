@@ -160,6 +160,7 @@ async function getUser() {
   return data.user || data;
 }
 
+async function getGameStatus(id){const d=await api('/services/'+encodeURIComponent(id)+'/gameservers',{signal:AbortSignal.timeout(10000)});const g=d.gameserver||d,q=g.query||{};const count=v=>v==null||v===''?null:Number.isSafeInteger(Number(v))&&Number(v)>=0?Number(v):null;return {status:String(g.status||'unknown'),players:count(q.player_current??q.players_online??(Array.isArray(q.players)?q.players.length:null)),slots:count(q.player_max??g.slots),name:String(q.server_name||g.settings?.config?.hostname||g.game||''),map:String(q.map||'')};}
 async function getServices() {
   const data = await api("/services");
   return data.services || [];
@@ -288,6 +289,7 @@ module.exports = {
   exchangeCode,
   getUser,
   getServices,
+  getGameStatus,
   getConnectionStatus,
   selectServer,
   addPcWhitelistEntry,
