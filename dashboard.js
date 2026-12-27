@@ -443,6 +443,7 @@ function buildDashboard() {
     }
   });
 
+  app.get("/api/nitrado/live",mustBeLoggedIn,async(req,res)=>{res.set("Cache-Control","no-store");try{const services=await nitrado.getServices();const rows=services.filter(s=>/dayz/i.test(JSON.stringify(s.details||{}))||/dayz/i.test(s.username||""));const result=[];for(const s of rows.slice(0,30)){try{result.push({id:s.id,...await nitrado.getGameStatus(s.id)});}catch{result.push({id:s.id,name:s.details?.name||"DayZ",status:"unknown",players:null,slots:null});}}res.json({servers:result,updatedAt:new Date().toISOString()});}catch{res.status(502).json({error:"Connexion Nitrado indisponible"});}});
   app.post("/api/nitrado/select", mustBeLoggedIn, async (req,res)=> {
     const { serviceId, serviceLabel, whitelistFile } = req.body;
     if (!serviceId) return res.status(400).json({ error: "Service Nitrado manquant" });
