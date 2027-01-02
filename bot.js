@@ -9,6 +9,18 @@ const dayzIntents=[GatewayIntentBits.Guilds,GatewayIntentBits.GuildMessages,Gate
 require("./member-events").install(client);
 
 client.once("ready", () => console.log(`Bot connecté : ${client.user.tag} | ${client.guilds.cache.size} serveur(s)`));
+client.once('ready',async()=>{
+ const key='killfeed-test:1588835228078702642:20270102';
+ try{
+  if(await db.prepare('SELECT value FROM app_settings WHERE key=?').get(key))return;
+  const channel=await client.channels.fetch('1588835228078702642').catch(()=>null);
+  if(!channel?.isTextBased()||!channel.send){console.warn('DAYZ GATE killfeed test: channel unavailable');return;}
+  const message=await channel.send({embeds:[{title:'☠️ KILLFEED — TEST DAYZ GATE',color:0xd71935,description:'🧪 **TEST UNIQUEMENT** — notification fictive, aucune élimination réelle.\\nVictime : Survivant test\\nCause : simulation',footer:{text:'DAYZ GATE • Test automatique de publication'},timestamp:new Date().toISOString()}],allowedMentions:{parse:[]}});
+  await db.prepare('INSERT INTO app_settings(key,value) VALUES(?,?)').run(key,message.id);
+  console.log('DAYZ GATE killfeed test published channel='+channel.id+' message='+message.id);
+ }catch(e){console.error('DAYZ GATE killfeed test failed:',e.code||e.message);}
+});
+
 
 async function handleInteraction(interaction) {
   if (!interaction.isChatInputCommand())return;
