@@ -15,7 +15,7 @@ client.once('ready',async()=>{
   if(await db.prepare('SELECT value FROM app_settings WHERE key=?').get(key))return;
   const channel=await client.channels.fetch('1588835228078702642').catch(()=>null);
   if(!channel?.isTextBased()||!channel.send){console.warn('DAYZ GATE killfeed test: channel unavailable');return;}
-  const message=await channel.send({embeds:[{title:'☠️ KILLFEED — TEST DAYZ GATE',color:0xd71935,description:'🧪 **TEST UNIQUEMENT** — notification fictive, aucune élimination réelle.\\nVictime : Survivant test\\nCause : simulation',footer:{text:'DAYZ GATE • Test automatique de publication'},timestamp:new Date().toISOString()}],allowedMentions:{parse:[]}});
+  const message=await channel.send({embeds:[{title:'☠️ KILLFEED — TEST DAYZ GATE',color:0xd71935,description:'🧪 **TEST UNIQUEMENT** — notification fictive, aucune élimination réelle.\nVictime : Survivant test\nCause : simulation',footer:{text:'DAYZ GATE • Test automatique de publication'},timestamp:new Date().toISOString()}],allowedMentions:{parse:[]}});
   await db.prepare('INSERT INTO app_settings(key,value) VALUES(?,?)').run(key,message.id);
   console.log('DAYZ GATE killfeed test published channel='+channel.id+' message='+message.id);
  }catch(e){console.error('DAYZ GATE killfeed test failed:',e.code||e.message);}
@@ -34,7 +34,7 @@ async function handleInteraction(interaction) {
     if(!ch?.isTextBased()||ch.guildId!==interaction.guildId){
       await interaction.editReply('❌ Salon de test inaccessible ou situé sur un autre Discord.');return;
     }
-    const embed={title:'☠️ KILLFEED — TEST DAYZ GATE',color:0xd71935,description:'🧪 **TEST UNIQUEMENT** — aucune élimination réelle.\\nVictime : Survivant test\\nCause : simulation\\nCarte : test',footer:{text:'DAYZ GATE • Notification de vérification'},timestamp:new Date().toISOString()};
+    const embed={title:'☠️ KILLFEED — TEST DAYZ GATE',color:0xd71935,description:'🧪 **TEST UNIQUEMENT** — aucune élimination réelle.\nVictime : Survivant test\nCause : simulation\\nCarte : test',footer:{text:'DAYZ GATE • Notification de vérification'},timestamp:new Date().toISOString()};
     try{const msg=await ch.send({embeds:[embed],allowedMentions:{parse:[]}});await interaction.editReply('✅ Notification de test envoyée dans <#'+id+'> : '+msg.url);}
     catch(e){await interaction.editReply('❌ Publication impossible : '+(e.code||e.message));}
     return;
