@@ -12,6 +12,21 @@ client.once("ready", () => console.log(`Bot connecté : ${client.user.tag} | ${c
 
 async function handleInteraction(interaction) {
   if (!interaction.isChatInputCommand())return;
+  if(interaction.commandName==='killfeed-test'){
+    if(!interaction.guildId||!(interaction.guild?.ownerId===interaction.user.id||interaction.memberPermissions?.has(32n)||interaction.memberPermissions?.has(8n))){
+      await interaction.reply({content:'❌ Permission Gérer le serveur requise.',ephemeral:true});return;
+    }
+    await interaction.deferReply({ephemeral:true});
+    const id='1588835228078702642';
+    const ch=await client.channels.fetch(id).catch(()=>null);
+    if(!ch?.isTextBased()||ch.guildId!==interaction.guildId){
+      await interaction.editReply('❌ Salon de test inaccessible ou situé sur un autre Discord.');return;
+    }
+    const embed={title:'☠️ KILLFEED — TEST DAYZ GATE',color:0xd71935,description:'🧪 **TEST UNIQUEMENT** — aucune élimination réelle.\\nVictime : Survivant test\\nCause : simulation\\nCarte : test',footer:{text:'DAYZ GATE • Notification de vérification'},timestamp:new Date().toISOString()};
+    try{const msg=await ch.send({embeds:[embed],allowedMentions:{parse:[]}});await interaction.editReply('✅ Notification de test envoyée dans <#'+id+'> : '+msg.url);}
+    catch(e){await interaction.editReply('❌ Publication impossible : '+(e.code||e.message));}
+    return;
+  }
   if(await require('./rewards').handle(interaction))return;
   if(await community.handle(interaction,client))return;
   if(await discordTools.handle(interaction,client))return;
