@@ -6,7 +6,7 @@ const { GatewayIntentBits, EmbedBuilder } = require('discord.js');
 const BANNER_PATH = '/dayz-gate-official.jpg';
 function bannerUrl() {
   const base = String(process.env.PUBLIC_BASE_URL || 'https://dayz-gate-production.up.railway.app').replace(/\/$/, '');
-  return base + BANNER_PATH;
+  return process.env.DAYZ_GATE_OFFICIAL_BANNER_URL || '';
 }
 function channelsFor(guildId) {
   // JSON object keyed by guild ID: { "guildId": {"welcome":"channelId","leave":"channelId","logs":"channelId"} }
@@ -26,8 +26,10 @@ async function send(guild, channelId, embed) {
   await channel.send({ embeds: [embed] });
 }
 function eventEmbed(title, description, color) {
-  return new EmbedBuilder().setColor(color).setTitle(title).setDescription(description)
-    .setImage(bannerUrl()).setFooter({ text: 'DAYZ GATE • Journal officiel' }).setTimestamp();
+  const embed = new EmbedBuilder().setColor(color).setTitle(title).setDescription(description)
+    .setFooter({ text: 'DAYZ GATE • Journal officiel' }).setTimestamp();
+  if (bannerUrl()) embed.setImage(bannerUrl());
+  return embed;
 }
 function install(client) {
   client.on('guildMemberAdd', member => {
