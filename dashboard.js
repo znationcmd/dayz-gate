@@ -295,6 +295,39 @@ function buildDashboard() {
     const gid=scopeId(req),row=await db.prepare('SELECT * FROM guild_settings WHERE guild_id=?').get(gid);
     res.json(row||{guild_id:gid,whitelist_role_id:''});
   });
+  app.get('/api/dayz-gate/event-channels',mustBeLoggedIn,async(req,res)=>{
+    const gid=scopeId(req);
+    if(!/^\\d{15,22}$/.test(gid))return res.status(400).json({error:'Sélectionne un serveur Discord'});
+    const guild=await client.guilds.fetch(gid).catch(()=>null);
+    if(!guild)return res.status(404).json({error:'Bot absent de ce Discord'});
+    const channels=(await guild.channels.fetch()).filter(c=>c&&c.isTextBased()&&typeof c.send==='function')
+      .map(c=>({id:c.id,name:c.name})).sort((a,b)=>a.name.localeCompare(b.name));
+    const row=await db.prepare('SELECT value FROM app_settings WHERE key=?').get('dayz_gate_events:'+gid);
+    let selected={};try{selected=JSON.parse(row?.value||'{}')}catch{}
+    res.json({guildId:gid,channels,selected,bannerLocked:true});
+  });
+  app.post('/api/dayz-gate/event-channels',mustBeLoggedIn,async(req,res)=>{
+    const gid=scopeId(req);
+    if(!/^\\d{15,22}$/.test(gid))return res.status(400).json({error:'Sélectionne un serveur Discord'});
+    const guild=await client.guilds.fetch(gid).catch(()=>null);
+    if(!guild)return res.status(404).json({error:'Bot absent de ce Discord'});
+    const selected={};
+    for(const field of ['welcome','leave','logs']){
+      const id=String(req.body?.[field]||'').trim();
+      if(id){
+        if(!/^\\d{15,22}$/.test(id))return res.status(400).json({error:'ID de salon invalide'});
+        const ch=await guild.channels.fetch(id).catch(()=>null);
+        if(!ch||!ch.isTextBased()||typeof ch.send!=='function')return res.status(400).json({error:'Salon indisponible : '+field});
+      }
+      selected[field]=id;
+    }
+    await db.prepare('INSERT INTO app_settings(key,value) VALUES(?,?) ON CONFLICT(key) DO UPDATE SET value=excluded.value')
+      .run('dayz_gate_events:'+gid,JSON.stringify(selected));
+    res.json({ok:true,selected,bannerLocked:true});
+  });
+  app.get('/dayz-gate/events-settings',mustBeLoggedIn,(_req,res)=>{
+    res.type('html').send(require('./event-settings-page')());
+  });
   app.post('/api/community-settings',mustBeLoggedIn,async(req,res)=>{
     const gid=scopeId(req),role=String(req.body.whitelistRoleId||'').trim();
     if(role&&!/^\d{15,25}$/.test(role))return res.status(400).json({error:'ID rôle Discord invalide'});
